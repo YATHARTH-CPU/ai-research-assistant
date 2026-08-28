@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Research Assistant</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            color: #171717;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            font-size: 15px;
+        }
+
+        button {
+            margin-top: 12px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            background: #111;
+            color: white;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:hover {
+            opacity: 0.85;
+        }
+
+        .answer {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f1f3f6;
+            border-radius: 10px;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+
+        .source {
+            margin-top: 10px;
+            padding: 12px;
+            background: #f1f3f6;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        #status {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <div class="card">
+
+            <h1>🤖 AI Research Assistant</h1>
+
+            <p>
+                Upload research documents and ask questions
+                using AI-powered semantic search.
+            </p>
+
+            <input
+                id="files"
+                type="file"
+                multiple
+                accept=".txt"
+            >
+
+            <button onclick="uploadDocuments()">
+                Upload Documents
+            </button>
+
+            <p id="status"></p>
+
+        </div>
+
+
+        <div class="card">
+
+            <h2>Ask Your Research Assistant</h2>
+
+            <input
+                id="question"
+                type="text"
+                placeholder="Ask something about your documents..."
+            >
+
+            <button onclick="askAI()">
+                Ask AI
+            </button>
+
+            <h3>Answer</h3>
+
+            <div
+                id="answer"
+                class="answer"
+            >
+                Your answer will appear here.
+            </div>
+
+
+            <h3>Retrieved Sources</h3>
+
+            <div id="sources"></div>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        async function uploadDocuments() {
+
+            const files =
+                document.getElementById("files").files;
+
+            if (!files.length) {
+
+                document.getElementById("status").textContent =
+                    "Please select a document first.";
+
+                return;
+            }
+
+            const formData =
+                new FormData();
+
+            for (const file of files) {
+
+                formData.append(
+                    "files",
+                    file
+                );
+
+            }
+
+            document.getElementById("status").textContent =
+                "Uploading...";
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/upload",
+                        {
+                            method: "POST",
+                            body: formData
+                        }
+                    );
+
+                const data =
+                    await response.json();
+
+                document.getElementById("status").textContent =
+                    JSON.stringify(data);
+
+            } catch (error) {
+
+                document.getElementById("status").textContent =
+                    "Upload failed.";
+
+            }
+
+        }
+
+
+        async function askAI() {
+
+            const question =
+                document.getElementById("question").value;
+
+            if (!question.trim()) {
+
+                return;
+
+            }
+
+            document.getElementById("answer").textContent =
+                "Thinking...";
+
+            document.getElementById("sources").innerHTML =
+                "";
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        "/chat",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+
+                            body: JSON.stringify({
+                                question: question
+                            })
+                        }
+                    );
+
+
+                const data =
+                    await response.json();
+
+
+                document.getElementById("answer").textContent =
+                    data.answer ||
+                    data.detail ||
+                    "No answer available.";
+
+
+                const sources =
+                    data.sources || [];
+
+
+                document.getElementById("sources").innerHTML =
+                    sources.map(
+                        source => `
+                            <div class="source">
+                                <strong>
+                                    ${source.source}
+                                </strong>
+
+                                <br>
+
+                                Similarity:
+                                ${source.score.toFixed(3)}
+
+                                <br><br>
+
+                                ${source.text}
+                            </div>
+                        `
+                    ).join("");
+
+
+            } catch (error) {
+
+                document.getElementById("answer").textContent =
+                    "Something went wrong.";
+
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>
