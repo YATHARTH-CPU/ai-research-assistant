@@ -1,0 +1,7 @@
+Retrieval-Augmented Generation (RAG) combines information retrieval with text generation.
+
+A typical RAG system first divides documents into smaller chunks, generates vector embeddings for those chunks, retrieves semantically similar chunks for a user's question, and provides the retrieved information to a language model as context.
+
+RAG can help reduce unsupported answers when the retrieval system finds relevant source material. Chunk size, overlap, embedding quality, retrieval quality, and evaluation methods can all affect the final performance of a RAG system.
+
+A production RAG application should also consider authentication, persistent vector storage, monitoring, caching, rate limiting, security, and systematic evaluation.
